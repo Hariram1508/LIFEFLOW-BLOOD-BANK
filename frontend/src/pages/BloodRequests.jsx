@@ -1,10 +1,10 @@
 
 import { useMemo, useState } from "react";
+import usePersistentState from "../hooks/usePersistentState";
 import {
-  Search, Plus, X, FileText, Droplet, Building2,
-  CalendarDays, Clock, CheckCircle2, XCircle,
-  AlertTriangle, Eye, Pencil, Trash2, Download,
-  Filter, Phone, MapPin, Activity
+  Search, Plus, X, FileText, Droplet,
+  Clock, CheckCircle2, XCircle,
+  AlertTriangle, Eye, Pencil, Trash2, Download
 } from "lucide-react";
 
 const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
@@ -265,7 +265,7 @@ function DetailsModal({ request, onClose }) {
 }
 
 export default function BloodRequests() {
-  const [requests, setRequests] = useState(initialRequests);
+  const [requests, setRequests] = usePersistentState("lifeflow.requests", initialRequests);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [groupFilter, setGroupFilter] = useState("All");

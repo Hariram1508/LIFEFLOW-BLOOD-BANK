@@ -1,10 +1,11 @@
 
 import { useMemo, useState } from "react";
+import usePersistentState from "../hooks/usePersistentState";
 import {
-  Search, Plus, Users, HeartPulse, Droplet,
+  Search, Plus, Users, Droplet,
   Pencil, Trash2, X, Phone, Mail, MapPin,
-  CalendarDays, Filter, UserCheck, UserX,
-  Download, ChevronDown
+  Filter, UserCheck, UserX,
+  Download
 } from "lucide-react";
 
 const initialDonors = [
@@ -185,7 +186,7 @@ function DonorModal({ donor, onClose, onSave }) {
 }
 
 export default function Donors() {
-  const [donors, setDonors] = useState(initialDonors);
+  const [donors, setDonors] = usePersistentState("lifeflow.donors", initialDonors);
   const [search, setSearch] = useState("");
   const [bloodFilter, setBloodFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");

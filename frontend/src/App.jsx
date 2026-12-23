@@ -2,14 +2,19 @@ import Donors from "./pages/Donors";
 import Inventory from "./pages/Inventory";
 import BloodRequests from "./pages/BloodRequests";
 import DonationCamps from "./pages/DonationCamps";
+import Appointments from "./pages/Appointments";
+import DonationHistory from "./pages/DonationHistory";
+import Hospitals from "./pages/Hospitals";
+import Login from "./pages/Login";
+import Reports from "./pages/Reports";
+import SettingsPage from "./pages/Settings";
 import { useState } from "react";
 import {
   LayoutDashboard, Droplet, Users, HeartPulse,
-  Hospital, ChartNoAxesCombined, Settings, Menu,
+  Hospital, ChartNoAxesCombined, Settings as SettingsIcon, Menu,
   Bell, Search, ChevronDown, ArrowUpRight,
-  ArrowDownRight, AlertTriangle, Plus, Activity,
-  CalendarDays, Clock, X, LogOut, FileText,
-  Package, HandHeart, ClipboardList
+  ArrowDownRight, AlertTriangle, Activity,
+  CalendarDays, X, FileText, ClipboardList, History
 } from "lucide-react";
 
 import {
@@ -57,10 +62,12 @@ const navigation = [
   { name: "Blood Inventory", icon: Droplet },
   { name: "Donors", icon: Users },
   { name: "Blood Requests", icon: ClipboardList },
-  { name: "Donations", icon: HandHeart },
+  { name: "Donation Camps", icon: CalendarDays },
+  { name: "Appointments", icon: CalendarDays },
+  { name: "Donation History", icon: History },
   { name: "Hospitals", icon: Hospital },
   { name: "Reports", icon: ChartNoAxesCombined },
-  { name: "Settings", icon: Settings },
+  { name: "Settings", icon: SettingsIcon },
 ];
 
 function StatCard({ title, value, subtitle, icon: Icon, color, trend, down }) {
@@ -365,6 +372,21 @@ export default function App() {
   const [active, setActive] = useState("Overview");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [user, setUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("lifeflow.user"));
+    } catch {
+      return null;
+    }
+  });
+
+  if (!user) return <Login onAuthenticated={setUser} />;
+
+  const logout = () => {
+    localStorage.removeItem("lifeflow.token");
+    localStorage.removeItem("lifeflow.user");
+    setUser(null);
+  };
 
   return (
     <div className="min-h-screen bg-[#f5f7fc]">
@@ -414,33 +436,42 @@ export default function App() {
                   AD
                 </div>
                 <div className="hidden sm:block">
-                  <p className="text-sm font-bold text-slate-800">Admin</p>
-                  <p className="text-xs text-slate-500">Administrator</p>
+                  <p className="text-sm font-bold text-slate-800">{user.name || "Admin"}</p>
+                  <p className="text-xs text-slate-500">{user.role === "staff" ? "Staff" : "Administrator"}</p>
                 </div>
-                <ChevronDown size={16} className="hidden text-slate-500 sm:block" />
+                <button onClick={logout} title="Sign out" className="hidden rounded-lg p-2 text-slate-500 hover:bg-slate-100 sm:block">
+                  <ChevronDown size={16} />
+                </button>
               </div>
             </div>
           </div>
         </header>
 
         <div className="px-5 py-7 lg:px-8">
-          <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-red-600">LifeFlow / Management</p>
-              <h2 className="mt-2 text-2xl font-extrabold text-slate-900">{active}</h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Manage your blood bank operations in one place.
-              </p>
+          {active !== "Donation Camps" && (
+            <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-red-600">LifeFlow / Management</p>
+                <h2 className="mt-2 text-2xl font-extrabold text-slate-900">{active}</h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Manage your blood bank operations in one place.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 shadow-sm">
+                <CalendarDays size={17} className="text-red-500" />
+                {new Date().toLocaleDateString("en-IN", { month: "long", year: "numeric" })}
+              </div>
             </div>
-            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 shadow-sm">
-              <CalendarDays size={17} className="text-red-500" />
-              December 2026
-            </div>
-          </div>
+          )}
 
           {active === "Overview" ? (<Dashboard />) : active === "Donors" ? (<Donors />)
          : active === "Blood Inventory" ? (<Inventory />) : active === "Blood Requests" ? ( <BloodRequests />) : active === "Donation Camps" ? (
-         <DonationCamps />) : (<ComingSoon page={active} />)}
+         <DonationCamps />)           : active === "Appointments" ? (<Appointments />)
+         : active === "Donation History" ? (<DonationHistory />)
+         : active === "Hospitals" ? (<Hospitals />)
+         : active === "Reports" ? (<Reports />)
+         : active === "Settings" ? (<SettingsPage />)
+         : (<ComingSoon page={active} />)}
 
           <footer className="mt-8 flex flex-wrap justify-between gap-2 border-t border-slate-200 pt-5 text-xs text-slate-400">
             <span>© 2026 LifeFlow Blood Bank Management System</span>

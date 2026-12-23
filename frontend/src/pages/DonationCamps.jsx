@@ -1,5 +1,6 @@
 
 import { useMemo, useState } from "react";
+import usePersistentState from "../hooks/usePersistentState";
 import {
   Plus,
   Search,
@@ -12,12 +13,10 @@ import {
   X,
   Heart,
   Download,
-  CheckCircle2,
   CircleAlert,
   Tent,
   Building2,
   Phone,
-  UserRound,
   Filter,
 } from "lucide-react";
 
@@ -434,7 +433,7 @@ function CampModal({ camp, onClose, onSave }) {
 }
 
 export default function DonationCamps() {
-  const [camps, setCamps] = useState(initialCamps);
+  const [camps, setCamps] = usePersistentState("lifeflow.camps", initialCamps);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [modalOpen, setModalOpen] = useState(false);

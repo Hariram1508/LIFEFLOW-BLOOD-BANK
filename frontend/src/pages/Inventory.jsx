@@ -1,10 +1,10 @@
 
 import { useMemo, useState } from "react";
+import usePersistentState from "../hooks/usePersistentState";
 import {
-  Droplet, Plus, Search, Filter, Package,
-  PackagePlus, AlertTriangle, CalendarClock,
-  Pencil, Trash2, X, Download, Activity,
-  Boxes, CheckCircle2, Clock3, RefreshCw
+  Droplet, Plus, Search, AlertTriangle, CalendarClock,
+  Pencil, Trash2, X, Download,
+  Boxes, Clock3, RefreshCw
 } from "lucide-react";
 
 const today = new Date().toISOString().slice(0, 10);
@@ -183,7 +183,7 @@ function StockModal({ item, onClose, onSave }) {
 }
 
 export default function Inventory() {
-  const [inventory, setInventory] = useState(initialInventory);
+  const [inventory, setInventory] = usePersistentState("lifeflow.inventory", initialInventory);
   const [search, setSearch] = useState("");
   const [groupFilter, setGroupFilter] = useState("All");
   const [stockFilter, setStockFilter] = useState("All");
