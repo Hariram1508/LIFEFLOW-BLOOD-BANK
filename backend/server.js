@@ -5,8 +5,38 @@ const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
+function getAllowedOrigins() {
+  const raw = process.env.CLIENT_URL;
+  if (!raw) return null;
+  const origins = raw
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+    .map((entry) => {
+      try {
+        return new URL(entry).origin;
+      } catch {
+        return entry.replace(/\/+$/, "");
+      }
+    });
+  if (process.env.NODE_ENV !== "production") {
+    for (const devOrigin of ["http://localhost:5173", "http://127.0.0.1:5173"]) {
+      if (!origins.includes(devOrigin)) origins.push(devOrigin);
+    }
+  }
+  return origins;
+}
+
 const app = express();
-app.use(cors({ origin: process.env.CLIENT_URL || "*" }));
+const allowedOrigins = getAllowedOrigins();
+app.use(cors({
+  origin: allowedOrigins
+    ? (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+        return callback(new Error("Origin not allowed by CORS"));
+      }
+    : "*",
+}));
 app.use(express.json({ limit: "1mb" }));
 
 const optionalModels = {
@@ -185,6 +215,7 @@ for (const [name, Model] of Object.entries(optionalModels)) {
 }
 
 app.use((error, _req, res, _next) => {
+  if (error.message === "Origin not allowed by CORS") return res.status(403).json({ message: error.message });
   if (error.name === "ValidationError") return res.status(400).json({ message: "Validation failed", details: error.message });
   if (error.name === "CastError") return res.status(400).json({ message: "Invalid record id" });
   console.error(error);
@@ -214,4 +245,4 @@ if (require.main === module) start().catch((error) => {
   process.exit(1);
 });
 
-module.exports = { app, start };
+module.exports = { app, start, seedDemoAdmin };
