@@ -1,4 +1,5 @@
-const rawApiUrl = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000/api" : "");
+const DEFAULT_PROD_API_URL = "https://lifeflow-blood-bank-drz0.onrender.com/api";
+const rawApiUrl = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000/api" : DEFAULT_PROD_API_URL);
 const API_URL = rawApiUrl.replace(/\/+$/, "");
 
 export function getToken() {
