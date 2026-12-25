@@ -1,10 +1,14 @@
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000/api" : "");
 
 export function getToken() {
   return localStorage.getItem("lifeflow.token");
 }
 
 export async function api(path, options = {}) {
+  if (!API_URL) {
+    throw new Error("VITE_API_URL is not configured. Set it to the deployed API URL ending in /api.");
+  }
+
   const token = getToken();
   const response = await fetch(`${API_URL}${path}`, {
     ...options,

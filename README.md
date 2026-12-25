@@ -72,6 +72,7 @@ npm run build
 ## Deployment
 
 - Set `MONGO_URI` and a strong random `JWT_SECRET` in the backend environment.
-- Set `CLIENT_URL` to the deployed frontend origin.
-- Set `VITE_API_URL` to the deployed backend URL including `/api`.
+- Set backend `CLIENT_URL` to `https://lifeflow-blood-bank-vert.vercel.app` (the deployed frontend origin, without a trailing slash or dashboard path).
+- Set frontend `VITE_API_URL` to the deployed backend URL including `/api` (for this project, `https://lifeflow-blood-bank-drz0.onrender.com/api`).
+- Configure `VITE_API_URL` in the frontend host before building, then redeploy after changing it. It is embedded in the built frontend.
 - Build the frontend with `npm run build` and serve `frontend/dist` through a static host or CDN.
